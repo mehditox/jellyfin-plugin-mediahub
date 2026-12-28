@@ -8,6 +8,30 @@
     "category": "General",
     "versions": [
       {
+        "version": "1.2.0.12",
+        "changelog": "Release 1.2.0 for Jellyfin 12.4+",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://github.com/mehditox/jellyfin-plugin-mediahub/releases/download/v1.2.0/Jellyfin.Plugin.MediaHub_1.2.0_jf12.4.zip",
+        "checksum": "6a72c6ee9f295475c4b4babef7c1678d",
+        "timestamp": "2026-12-28T10:13:36Z"
+      },
+      {
+        "version": "1.2.0.11",
+        "changelog": "Release 1.2.0 for Jellyfin 10.11+",
+        "targetAbi": "10.11.0.0",
+        "sourceUrl": "https://github.com/mehditox/jellyfin-plugin-mediahub/releases/download/v1.2.0/Jellyfin.Plugin.MediaHub_1.2.0_jf10.11.zip",
+        "checksum": "034e38cbe23f0d2a97cd2a6404322857",
+        "timestamp": "2026-12-28T10:13:36Z"
+      },
+      {
+        "version": "1.2.0.10",
+        "changelog": "Release 1.2.0 for Jellyfin 10.10+",
+        "targetAbi": "10.10.0.0",
+        "sourceUrl": "https://github.com/mehditox/jellyfin-plugin-mediahub/releases/download/v1.2.0/Jellyfin.Plugin.MediaHub_1.2.0_jf10.10.zip",
+        "checksum": "fa7352acfda6b643c0ac4958c7ad2f99",
+        "timestamp": "2026-12-28T10:13:36Z"
+      },
+      {
         "version": "1.1.1.12",
         "changelog": "Release 1.1.1 for Jellyfin 12.4+",
         "targetAbi": "12.4.0.0",
