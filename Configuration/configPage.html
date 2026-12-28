@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Media Hub</title>
+</head>
+<body>
+    <div id="MediaHubConfigPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-checkbox">
+        <div data-role="content">
+            <div class="content-primary">
+                <form id="MediaHubConfigForm">
+                    <div class="sectionTitleContainer flex align-items-center">
+                        <h2 class="sectionTitle">Media Hub Settings</h2>
+                    </div>
+                    <p class="fieldDescription">
+                        Configure any subset of services below. Leave a service URL blank to disable that integration gracefully.
+                        All API keys and passwords stay server-side inside Jellyfin and are never exposed to browsers.
+                    </p>
+
+                    <div class="checkboxContainer checkboxContainer-withDescription" style="margin-top:1.25em;">
+                        <label class="emby-checkbox-label">
+                            <input id="chkEnableHeaderButton" type="checkbox" is="emby-checkbox" />
+                            <span>Enable header <strong>+ Request</strong> button</span>
+                        </label>
+                        <div class="fieldDescription">Shows the Media Hub launcher button inside the Jellyfin Web / Jellyfin Media Player top bar.</div>
+                    </div>
+
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label">
+                            <input id="chkAdminOnly" type="checkbox" is="emby-checkbox" />
+                            <span>Restrict Media Hub UI to Administrators</span>
+                        </label>
+                        <div class="fieldDescription">Management endpoints always require Administrator privileges.</div>
+                    </div>
+
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label">
+                            <input id="chkDirectInject" type="checkbox" is="emby-checkbox" />
+                            <span>Direct <code>index.html</code> fallback injection (no extra plugins required)</span>
+                        </label>
+                        <div class="fieldDescription">Used automatically if neither JavaScript Injector nor File Transformation is installed and the Jellyfin web root is writable.</div>
+                    </div>
+
+                    <h3 style="margin-top:1.5em;">Seerr / Jellyseerr / Overseerr</h3>
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="txtSeerrUrl">Seerr URL</label>
+                        <input id="txtSeerrUrl" type="text" is="emby-input" placeholder="http://seerr:5055" />
+                    </div>
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="txtSeerrApiKey">Seerr API Key</label>
+                        <input id="txtSeerrApiKey" type="password" is="emby-input" autocomplete="new-password" />
+                    </div>
+
+                    <h3 style="margin-top:1.5em;">qBittorrent</h3>
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="txtQBittorrentUrl">qBittorrent WebUI URL</label>
+                        <input id="txtQBittorrentUrl" type="text" is="emby-input" placeholder="http://qbittorrent:8080" />
+                    </div>
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="txtQBittorrentUsername">Username (optional if subnet auth bypass enabled)</label>
+                        <input id="txtQBittorrentUsername" type="text" is="emby-input" />
+                    </div>
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="txtQBittorrentPassword">Password (optional)</label>
+                        <input id="txtQBittorrentPassword" type="password" is="emby-input" autocomplete="new-password" />
+                    </div>
+
+                    <h3 style="margin-top:1.5em;">Radarr</h3>
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="txtRadarrUrl">Radarr URL</label>
+                        <input id="txtRadarrUrl" type="text" is="emby-input" placeholder="http://radarr:7878" />
+                    </div>
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="txtRadarrApiKey">Radarr API Key</label>
+                        <input id="txtRadarrApiKey" type="password" is="emby-input" autocomplete="new-password" />
+                    </div>
+
+                    <h3 style="margin-top:1.5em;">Sonarr</h3>
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="txtSonarrUrl">Sonarr URL</label>
+                        <input id="txtSonarrUrl" type="text" is="emby-input" placeholder="http://sonarr:8989" />
+                    </div>
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="txtSonarrApiKey">Sonarr API Key</label>
+                        <input id="txtSonarrApiKey" type="password" is="emby-input" autocomplete="new-password" />
+                    </div>
+
+                    <h3 style="margin-top:1.5em;">Optional Storage / rclone Health Endpoint</h3>
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="txtStorageStatusUrl">Storage Status JSON URL (optional)</label>
+                        <input id="txtStorageStatusUrl" type="text" is="emby-input" placeholder="http://localhost:9000/status.json" />
+                        <div class="fieldDescription">Any HTTP endpoint returning JSON storage/rclone health metrics. Local server disk usage is always reported automatically.</div>
+                    </div>
+
+                    <div style="margin-top:1.5em; display:flex; gap:0.75em; flex-wrap:wrap;">
+                        <button is="emby-button" type="submit" class="raised button-submit">
+                            <span>Save</span>
+                        </button>
+                        <button is="emby-button" type="button" id="btnTestConnections" class="raised">
+                            <span>Test Connections</span>
+                        </button>
+                    </div>
+
+                    <div id="MediaHubTestResults" style="margin-top:1em; font-family:monospace; font-size:0.9em; white-space:pre-wrap; padding:0.75em; background:rgba(0,0,0,0.25); border-radius:6px; display:none;"></div>
+                </form>
+            </div>
+        </div>
+
+        <script type="text/javascript">
+            (function () {
+                var pluginId = "e4b7c2d1-9a3f-4c8e-b120-7f6a5d4c3b21";
+                var page = document.getElementById("MediaHubConfigPage");
+                var form = document.getElementById("MediaHubConfigForm");
+                var testBtn = document.getElementById("btnTestConnections");
+                var testResults = document.getElementById("MediaHubTestResults");
+
+                function setVal(id, value) {
+                    var el = document.getElementById(id);
+                    if (el) {
+                        el.value = value || "";
+                    }
+                }
+
+                function getVal(id) {
+                    var el = document.getElementById(id);
+                    return el ? el.value.trim() : "";
+                }
+
+                function loadConfig() {
+                    Dashboard.showLoadingMsg();
+                    ApiClient.getPluginConfiguration(pluginId).then(function (cfg) {
+                        cfg = cfg || {};
+                        setVal("txtSeerrUrl", cfg.SeerrUrl);
+                        setVal("txtSeerrApiKey", cfg.SeerrApiKey);
+                        setVal("txtQBittorrentUrl", cfg.QBittorrentUrl);
+                        setVal("txtQBittorrentUsername", cfg.QBittorrentUsername);
+                        setVal("txtQBittorrentPassword", cfg.QBittorrentPassword);
+                        setVal("txtRadarrUrl", cfg.RadarrUrl);
+                        setVal("txtRadarrApiKey", cfg.RadarrApiKey);
+                        setVal("txtSonarrUrl", cfg.SonarrUrl);
+                        setVal("txtSonarrApiKey", cfg.SonarrApiKey);
+                        setVal("txtStorageStatusUrl", cfg.StorageStatusUrl);
+                        document.getElementById("chkAdminOnly").checked = cfg.AdminOnly !== false;
+                        document.getElementById("chkEnableHeaderButton").checked = cfg.EnableHeaderButton !== false;
+                        document.getElementById("chkDirectInject").checked = cfg.EnableDirectIndexHtmlInjection !== false;
+                        Dashboard.hideLoadingMsg();
+                    }, function () {
+                        Dashboard.hideLoadingMsg();
+                    });
+                }
+
+                page.addEventListener("pageshow", loadConfig);
+
+                form.addEventListener("submit", function (e) {
+                    e.preventDefault();
+                    Dashboard.showLoadingMsg();
+                    ApiClient.getPluginConfiguration(pluginId).then(function (cfg) {
+                        cfg = cfg || {};
+                        cfg.SeerrUrl = getVal("txtSeerrUrl");
+                        cfg.SeerrApiKey = getVal("txtSeerrApiKey");
+                        cfg.QBittorrentUrl = getVal("txtQBittorrentUrl");
+                        cfg.QBittorrentUsername = getVal("txtQBittorrentUsername");
+                        cfg.QBittorrentPassword = getVal("txtQBittorrentPassword");
+                        cfg.RadarrUrl = getVal("txtRadarrUrl");
+                        cfg.RadarrApiKey = getVal("txtRadarrApiKey");
+                        cfg.SonarrUrl = getVal("txtSonarrUrl");
+                        cfg.SonarrApiKey = getVal("txtSonarrApiKey");
+                        cfg.StorageStatusUrl = getVal("txtStorageStatusUrl");
+                        cfg.AdminOnly = !!document.getElementById("chkAdminOnly").checked;
+                        cfg.EnableHeaderButton = !!document.getElementById("chkEnableHeaderButton").checked;
+                        cfg.EnableDirectIndexHtmlInjection = !!document.getElementById("chkDirectInject").checked;
+
+                        ApiClient.updatePluginConfiguration(pluginId, cfg).then(function (result) {
+                            Dashboard.processPluginConfigurationUpdateResult(result);
+                        }, function () {
+                            Dashboard.hideLoadingMsg();
+                        });
+                    }, function () {
+                        Dashboard.hideLoadingMsg();
+                    });
+                    return false;
+                });
+
+                testBtn.addEventListener("click", function () {
+                    testResults.style.display = "block";
+                    testResults.textContent = "Testing configured connections (save changes first)...";
+                    var url = ApiClient.getUrl("MediaHub/test");
+                    var token = ApiClient.accessToken();
+                    fetch(url, {
+                        method: "POST",
+                        headers: {
+                            "Authorization": 'MediaBrowser Token="' + token + '"',
+                            "Content-Type": "application/json"
+                        }
+                    }).then(function (r) {
+                        return r.json();
+                    }).then(function (data) {
+                        var lines = [];
+                        ["seerr", "qbittorrent", "radarr", "sonarr", "storage"].forEach(function (key) {
+                            var row = data[key];
+                            if (!row) return;
+                            var status = !row.configured ? "SKIP" : (row.ok ? "OK  " : "FAIL");
+                            lines.push("[" + status + "] " + key + ": " + row.message);
+                        });
+                        testResults.textContent = lines.join("\n");
+                    }, function (err) {
+                        testResults.textContent = "Test request failed: " + err;
+                    });
+                });
+            })();
+        </script>
+    </div>
+</body>
+</html>

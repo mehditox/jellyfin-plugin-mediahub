@@ -1,0 +1,12 @@
+bin/
+obj/
+out/
+dist/
+*.zip
+*.user
+.vs/
+.idea/
+.DS_Store
+Thumbs.db
+*.xml
+!*.csproj

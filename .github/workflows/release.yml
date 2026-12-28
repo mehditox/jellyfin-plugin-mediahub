@@ -1,0 +1,190 @@
+name: Release Media Hub Plugin
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version (e.g. 1.0.0)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Resolve version
+        id: ver
+        shell: bash
+        run: |
+          if [ -n "${{ inputs.version }}" ]; then
+            RAW="${{ inputs.version }}"
+          else
+            RAW="${GITHUB_REF_NAME#v}"
+          fi
+          BASE_VER=$(echo "$RAW" | sed -E 's/^v//; s/[^0-9.].*$//')
+          # Ensure 3-part base version (Major.Minor.Patch)
+          IFS='.' read -r MAJ MIN PAT _ <<< "${BASE_VER}.0.0"
+          echo "base=${MAJ}.${MIN}.${PAT}" >> "$GITHUB_OUTPUT"
+          echo "tag=v${MAJ}.${MIN}.${PAT}" >> "$GITHUB_OUTPUT"
+          echo "timestamp=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+
+      - name: Build and package all Jellyfin targets
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE="${{ steps.ver.outputs.base }}"
+          TS="${{ steps.ver.outputs.timestamp }}"
+          mkdir -p dist
+
+          build_target() {
+            local JF_TARGET="$1"
+            local ABI="$2"
+            local REV="$3"
+            local FULL_VER="${BASE}.${REV}"
+            local OUT_DIR="out/${JF_TARGET}"
+            local ZIP_NAME="Jellyfin.Plugin.MediaHub_${BASE}_jf${JF_TARGET}.zip"
+
+            echo "=== Building Jellyfin ${JF_TARGET} (version ${FULL_VER}, targetAbi ${ABI}) ==="
+            dotnet publish -c Release \
+              -p:JellyfinTarget="${JF_TARGET}" \
+              -p:Version="${FULL_VER}" \
+              -p:AssemblyVersion="${FULL_VER}" \
+              -p:FileVersion="${FULL_VER}" \
+              -o "${OUT_DIR}" \
+              --nologo
+
+            cat > "${OUT_DIR}/meta.json" <<EOF
+          {
+            "category": "General",
+            "changelog": "Release ${BASE} for Jellyfin ${JF_TARGET}+",
+            "description": "Unified Seerr requesting, qBittorrent queue controls, Radarr/Sonarr force-search, and storage health inside Jellyfin Web and Jellyfin Media Player.",
+            "guid": "e4b7c2d1-9a3f-4c8e-b120-7f6a5d4c3b21",
+            "name": "Media Hub",
+            "overview": "All-in-one media stack drawer inside Jellyfin Web & JMP: Seerr discover & requests, live qBittorrent queue controls, Radarr/Sonarr force-search, and storage health.",
+            "owner": "${{ github.repository_owner }}",
+            "targetAbi": "${ABI}",
+            "timestamp": "${TS}",
+            "version": "${FULL_VER}",
+            "status": "Active",
+            "autoUpdate": true,
+            "assemblies": [
+              "Jellyfin.Plugin.MediaHub.dll"
+            ]
+          }
+          EOF
+
+            (cd "${OUT_DIR}" && zip -9 -r "../../dist/${ZIP_NAME}" Jellyfin.Plugin.MediaHub.dll meta.json)
+            MD5=$(md5sum "dist/${ZIP_NAME}" | awk '{print $1}')
+            echo "${JF_TARGET}|${ABI}|${FULL_VER}|${ZIP_NAME}|${MD5}" >> dist/builds.txt
+          }
+
+          build_target "12.4" "12.4.0.0" "12"
+          build_target "10.11" "10.11.0.0" "11"
+          build_target "10.10" "10.10.0.0" "10"
+
+          cat dist/builds.txt
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="${{ steps.ver.outputs.tag }}"
+          BASE="${{ steps.ver.outputs.base }}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/*.zip --clobber
+          else
+            gh release create "$TAG" dist/*.zip \
+              --title "Media Hub ${TAG}" \
+              --notes "Media Hub ${BASE} for Jellyfin 10.10.x (\`net8.0\`), 10.11.x (\`net9.0\`), and 12.4.x+ (\`net10.0\`)."
+          fi
+
+      - name: Update manifest.json on main
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          git checkout -B main origin/main || git checkout main
+
+          python3 - <<'PY'
+          import json, os
+
+          repo = os.environ["GITHUB_REPOSITORY"]
+          owner = os.environ["GITHUB_REPOSITORY_OWNER"]
+          tag = "${{ steps.ver.outputs.tag }}"
+          base = "${{ steps.ver.outputs.base }}"
+          ts = "${{ steps.ver.outputs.timestamp }}"
+
+          new_entries = []
+          with open("dist/builds.txt", "r", encoding="utf-8") as f:
+              for line in f:
+                  line = line.strip()
+                  if not line:
+                      continue
+                  jf_target, abi, full_ver, zip_name, md5 = line.split("|")
+                  new_entries.append({
+                      "version": full_ver,
+                      "changelog": f"Release {base} for Jellyfin {jf_target}+",
+                      "targetAbi": abi,
+                      "sourceUrl": f"https://github.com/{repo}/releases/download/{tag}/{zip_name}",
+                      "checksum": md5,
+                      "timestamp": ts,
+                  })
+
+          existing_versions = []
+          if os.path.exists("manifest.json"):
+              try:
+                  with open("manifest.json", "r", encoding="utf-8") as f:
+                      old = json.load(f)
+                  if isinstance(old, list) and old and isinstance(old[0], dict):
+                      existing_versions = old[0].get("versions", [])
+              except Exception:
+                  existing_versions = []
+
+          new_keys = {(e["version"], e["targetAbi"]) for e in new_entries}
+          merged = new_entries + [
+              v for v in existing_versions
+              if (v.get("version"), v.get("targetAbi")) not in new_keys
+          ]
+
+          manifest = [
+              {
+                  "guid": "e4b7c2d1-9a3f-4c8e-b120-7f6a5d4c3b21",
+                  "name": "Media Hub",
+                  "description": "Unified Seerr requesting, qBittorrent queue controls, Radarr/Sonarr force-search, and storage health inside Jellyfin Web and Jellyfin Media Player.",
+                  "overview": "All-in-one media stack drawer inside Jellyfin Web & JMP: Seerr discover & requests, live qBittorrent queue controls, Radarr/Sonarr force-search, and storage health.",
+                  "owner": owner,
+                  "category": "General",
+                  "versions": merged,
+              }
+          ]
+
+          with open("manifest.json", "w", encoding="utf-8") as f:
+              json.dump(manifest, f, indent=2)
+              f.write("\n")
+          PY
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add manifest.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update manifest.json for ${{ steps.ver.outputs.tag }}"
+            git push origin main
+          fi

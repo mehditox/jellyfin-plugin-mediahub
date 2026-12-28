@@ -1,0 +1,17 @@
+{
+  "category": "General",
+  "changelog": "Initial release (1.0.0.0) for Jellyfin 12.4.0 (.NET 10). Adds same-origin API proxy, Dashboard configuration page, embedded Chromium 87-compatible client UI, and automatic JavaScript Injector registration.",
+  "description": "Unified Seerr requesting, qBittorrent queue controls, Radarr/Sonarr force-search, and storage health inside Jellyfin Web and Jellyfin Media Player.",
+  "guid": "e4b7c2d1-9a3f-4c8e-b120-7f6a5d4c3b21",
+  "name": "Media Hub",
+  "overview": "All-in-one media stack drawer inside Jellyfin Web / JMP: Seerr discover & requests, live qBittorrent queue controls, Radarr/Sonarr force-search, and optional storage/rclone health.",
+  "owner": "MediaHub",
+  "targetAbi": "12.4.0.0",
+  "timestamp": "2026-12-28T09:10:00.0000000Z",
+  "version": "1.0.0.0",
+  "status": "Active",
+  "autoUpdate": false,
+  "assemblies": [
+    "Jellyfin.Plugin.MediaHub.dll"
+  ]
+}
