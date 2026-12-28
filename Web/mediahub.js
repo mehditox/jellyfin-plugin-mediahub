@@ -246,7 +246,8 @@
             "#" + BTN_ID + " {",
             "  position: relative;",
             "  display: inline-flex; align-items: center; justify-content: center;",
-            "  height: 32px; padding: 0 13px; margin: 0 8px 0 4px;",
+            "  align-self: center; box-sizing: border-box;",
+            "  height: 34px; padding: 0 13px; margin: 0 8px 0 4px;",
             "  border: 1px solid rgba(0, 164, 220, 0.42);",
             "  border-radius: 999px;",
             "  background: rgba(15, 22, 32, 0.72);",
@@ -804,6 +805,7 @@
         var existing = document.getElementById(BTN_ID);
         if (existing) {
             if (existing.parentNode === headerRight) {
+                alignHeaderButtonToSiblings(existing);
                 updateBadge();
                 return;
             }
@@ -813,11 +815,41 @@
         }
         var btn = existing || createHeaderButton();
         headerRight.insertBefore(btn, headerRight.firstChild);
+        alignHeaderButtonToSiblings(btn);
         updateBadge();
         var marker = headerRight.className || "headerRight";
         if (state.lastMountedText !== marker) {
             state.lastMountedText = marker;
             logInfo("mounted header button");
+        }
+    }
+
+    function alignHeaderButtonToSiblings(btn) {
+        if (!btn || !btn.parentNode) {
+            return;
+        }
+        var run = function () {
+            if (!btn.parentNode) {
+                return;
+            }
+            var sib = btn.nextElementSibling || btn.previousElementSibling;
+            if (!sib || typeof sib.getBoundingClientRect !== "function") {
+                return;
+            }
+            btn.style.top = "0px";
+            var br = btn.getBoundingClientRect();
+            var sr = sib.getBoundingClientRect();
+            if (br.height > 0 && sr.height > 0) {
+                var delta = Math.round((sr.top + sr.height / 2) - (br.top + br.height / 2));
+                if (delta !== 0 && Math.abs(delta) <= 24) {
+                    btn.style.top = delta + "px";
+                }
+            }
+        };
+        if (typeof window.requestAnimationFrame === "function") {
+            window.requestAnimationFrame(run);
+        } else {
+            setTimeout(run, 0);
         }
     }
 
