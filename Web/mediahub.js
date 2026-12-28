@@ -235,6 +235,10 @@
         return val === true;
     }
 
+    function hasAnyDownloadClient() {
+        return isServiceConfigured("qbittorrent") || isServiceConfigured("sabnzbd") || isServiceConfigured("transmission");
+    }
+
     function injectStyles() {
         if (document.getElementById(STYLE_ID)) {
             return;
@@ -588,6 +592,28 @@
             "}",
             ".mh-toast.mh-show { opacity: 1; transform: translateY(0); }",
             ".mh-toast.mh-err { background: rgba(58, 20, 22, 0.96); border-color: rgba(229, 57, 53, 0.65); color: #ffd4d2; }",
+            "#mediahub-inline-search {",
+            "  margin: 22px 3.3% 26px; padding: 16px 18px;",
+            "  border-radius: 14px;",
+            "  background: rgba(15, 20, 29, 0.86);",
+            "  border: 1px solid rgba(0, 164, 220, 0.24);",
+            "  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.30);",
+            "}",
+            ".mh-inline-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }",
+            ".mh-inline-title { font-size: 15px; font-weight: 700; color: #f2f6fb; margin: 0; }",
+            ".mh-inline-sub { font-size: 12px; color: rgba(214, 224, 238, 0.62); }",
+            ".mh-inline-row { display: flex; overflow-x: auto; padding-bottom: 6px; -webkit-overflow-scrolling: touch; }",
+            ".mh-inline-card {",
+            "  flex: 0 0 270px; display: flex; padding: 10px; margin-right: 12px;",
+            "  border-radius: 11px; background: rgba(255, 255, 255, 0.04);",
+            "  border: 1px solid rgba(255, 255, 255, 0.08);",
+            "}",
+            ".mh-inline-card:last-child { margin-right: 0; }",
+            ".mh-inline-poster { width: 52px; height: 78px; border-radius: 6px; object-fit: cover; background: rgba(255,255,255,0.06); flex-shrink: 0; margin-right: 11px; display: flex; align-items: center; justify-content: center; font-size: 10px; color: rgba(255,255,255,0.45); }",
+            ".mh-inline-info { min-width: 0; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }",
+            ".mh-inline-name { font-size: 13.5px; font-weight: 700; color: #f2f6fb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 4px; }",
+            ".mh-inline-meta { display: flex; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }",
+            ".mh-inline-meta > * { margin-right: 5px; margin-bottom: 3px; }",
             "@media (hover: none) and (pointer: coarse) {",
             "  .mh-shortcut { display: none; }",
             "}",
@@ -1370,26 +1396,26 @@
     function renderDownloadsTab() {
         var html = [];
 
-        // qBittorrent section
+        // Download queue section (qBittorrent / SABnzbd / Transmission)
         html.push('<div class="mh-section">');
         html.push('<div class="mh-section-head">');
-        html.push('<h3 class="mh-section-title">qBittorrent Queue</h3>');
-        if (isServiceConfigured("qbittorrent")) {
+        html.push('<h3 class="mh-section-title">Download Queue</h3>');
+        if (hasAnyDownloadClient()) {
             html.push('<div class="mh-actions">');
-            html.push('<button type="button" class="mh-btn mh-btn-sm" data-mh-action="qbt" data-qbt-action="stop" data-hash="all">Pause All</button>');
-            html.push('<button type="button" class="mh-btn mh-btn-sm mh-btn-primary" data-mh-action="qbt" data-qbt-action="start" data-hash="all">Resume All</button>');
+            html.push('<button type="button" class="mh-btn mh-btn-sm" data-mh-action="qbt" data-client="all" data-qbt-action="stop" data-hash="all">Pause All</button>');
+            html.push('<button type="button" class="mh-btn mh-btn-sm mh-btn-primary" data-mh-action="qbt" data-client="all" data-qbt-action="start" data-hash="all">Resume All</button>');
             html.push('</div>');
         }
         html.push('</div>');
 
-        if (!isServiceConfigured("qbittorrent")) {
+        if (!hasAnyDownloadClient()) {
             html.push(notConfiguredHtml());
         } else if (!state.overview && state.overviewLoading) {
             html.push('<div class="mh-empty">Loading queue...</div>');
         } else {
             var torrents = extractTorrents(state.overview);
             if (torrents.length === 0) {
-                html.push('<div class="mh-empty">No torrents in queue.</div>');
+                html.push('<div class="mh-empty">No active downloads in queue.</div>');
             } else {
                 var totalDl = 0;
                 var totalUl = 0;
@@ -1397,9 +1423,11 @@
                     totalDl += Number(pick(torrents[tIdx], ["dlspeed", "dlSpeed"], 0)) || 0;
                     totalUl += Number(pick(torrents[tIdx], ["upspeed", "upSpeed"], 0)) || 0;
                 }
-                html.push('<div class="mh-stats-row"><span>' + torrents.length + ' torrent(s)</span><span>&darr; ' + formatSpeed(totalDl) + ' &nbsp; &uarr; ' + formatSpeed(totalUl) + '</span></div>');
+                html.push('<div class="mh-stats-row"><span>' + torrents.length + ' item(s)</span><span>&darr; ' + formatSpeed(totalDl) + ' &nbsp; &uarr; ' + formatSpeed(totalUl) + '</span></div>');
                 for (var i = 0; i < torrents.length; i++) {
                     var t = torrents[i];
+                    var dlClient = String(pick(t, ["client"], "qbittorrent")).toLowerCase();
+                    var clientTag = dlClient === "sabnzbd" ? "SAB" : (dlClient === "transmission" ? "TR" : "qBT");
                     var hash = pick(t, ["hash", "Hash"], "");
                     var name = pick(t, ["name", "Name"], "Unnamed");
                     var st = pick(t, ["state", "State"], "");
@@ -1413,16 +1441,18 @@
                     var fillCls = "mh-progress-fill" + (pct >= 100 ? " mh-progress-green" : (String(st).toLowerCase().indexOf("paused") !== -1 || String(st).toLowerCase().indexOf("stopped") !== -1 ? " mh-progress-amber" : ""));
 
                     html.push('<div class="mh-card">');
-                    html.push('<div class="mh-card-top"><div class="mh-card-name">' + esc(name) + '</div>' + renderTorrentStatePill(st) + '</div>');
+                    html.push('<div class="mh-card-top"><div class="mh-card-name"><span class="mh-pill" style="margin-right:6px;">' + clientTag + '</span>' + esc(name) + '</div>' + renderTorrentStatePill(st) + '</div>');
                     html.push('<div class="mh-progress"><div class="' + fillCls + '" style="width:' + pct.toFixed(1) + '%"></div></div>');
                     html.push('<div class="mh-stats-row">');
                     html.push('<span>' + pct.toFixed(1) + '% &bull; ' + formatBytes(size) + '</span>');
-                    html.push('<span>&darr; ' + formatSpeed(dls) + ' &bull; ETA ' + formatEta(eta) + ' &bull; S:' + esc(seeds) + ' P:' + esc(leechs) + '</span>');
+                    html.push('<span>&darr; ' + formatSpeed(dls) + ' &bull; ETA ' + formatEta(eta) + (dlClient === "sabnzbd" ? '' : (' &bull; S:' + esc(seeds) + ' P:' + esc(leechs))) + '</span>');
                     html.push('</div>');
                     html.push('<div class="mh-actions">');
-                    html.push('<button type="button" class="mh-btn mh-btn-sm" data-mh-action="qbt" data-qbt-action="topPrio" data-hash="' + esc(hash) + '">Top</button>');
-                    html.push('<button type="button" class="mh-btn mh-btn-sm" data-mh-action="qbt" data-qbt-action="stop" data-hash="' + esc(hash) + '">Pause</button>');
-                    html.push('<button type="button" class="mh-btn mh-btn-sm" data-mh-action="qbt" data-qbt-action="start" data-hash="' + esc(hash) + '">Resume</button>');
+                    if (dlClient === "qbittorrent") {
+                        html.push('<button type="button" class="mh-btn mh-btn-sm" data-mh-action="qbt" data-client="qbittorrent" data-qbt-action="topPrio" data-hash="' + esc(hash) + '">Top</button>');
+                    }
+                    html.push('<button type="button" class="mh-btn mh-btn-sm" data-mh-action="qbt" data-client="' + esc(dlClient) + '" data-qbt-action="stop" data-hash="' + esc(hash) + '">Pause</button>');
+                    html.push('<button type="button" class="mh-btn mh-btn-sm" data-mh-action="qbt" data-client="' + esc(dlClient) + '" data-qbt-action="start" data-hash="' + esc(hash) + '">Resume</button>');
                     html.push('</div></div>');
                 }
             }
@@ -1794,16 +1824,17 @@
         if (action === "qbt") {
             var qbtAction = el.getAttribute("data-qbt-action");
             var hash = el.getAttribute("data-hash") || "all";
-            apiFetch("MediaHub/qbt/action", {
+            var dlClient = el.getAttribute("data-client") || "qbittorrent";
+            apiFetch("MediaHub/download/action", {
                 method: "POST",
-                body: { action: qbtAction, hash: hash }
+                body: { client: dlClient, action: qbtAction, hash: hash }
             }).then(function () {
-                showToast("qBittorrent: " + qbtAction + " sent", false);
+                showToast(dlClient + ": " + qbtAction + " sent", false);
                 setTimeout(function () {
                     loadOverview(true);
                 }, 600);
             }, function (err) {
-                showToast("qBittorrent error: " + (err ? err.message : "error"), true);
+                showToast("Download action error: " + (err ? err.message : "error"), true);
             });
         }
     }
@@ -1843,7 +1874,7 @@
                 mountHeaderButton();
                 if (state.isAdmin) {
                     startBadgePolling();
-                    if (isServiceConfigured("qbittorrent")) {
+                    if (hasAnyDownloadClient()) {
                         loadOverview(true);
                     }
                 } else {
@@ -1894,7 +1925,179 @@
         }
         if (state.allowed) {
             mountHeaderButton();
+            checkInlineSearchPage();
         }
+    }
+
+    var inlineSearchLastQuery = "";
+    var inlineSearchTimer = null;
+
+    function getJellyfinSearchQuery() {
+        var hash = String(window.location.hash || "");
+        if (hash.toLowerCase().indexOf("search") === -1) {
+            return "";
+        }
+        var input = document.querySelector("#searchTextInput, .searchPage input[type='search'], .searchPage input[type='text'], input[aria-label*='Search']");
+        if (input && typeof input.value === "string" && input.value.trim()) {
+            return input.value.trim();
+        }
+        var m = hash.match(/[?&]query=([^&]+)/i);
+        if (m && m[1]) {
+            try {
+                return decodeURIComponent(m[1].replace(/\+/g, " ")).trim();
+            } catch (e) {
+                return m[1].trim();
+            }
+        }
+        return "";
+    }
+
+    function removeInlineSearchBox() {
+        var el = document.getElementById("mediahub-inline-search");
+        if (el && el.parentNode) {
+            el.parentNode.removeChild(el);
+        }
+    }
+
+    function checkInlineSearchPage() {
+        if (!state.allowed || !state.uiConfig || state.uiConfig.inlineSearch === false || !isServiceConfigured("seerr")) {
+            removeInlineSearchBox();
+            inlineSearchLastQuery = "";
+            return;
+        }
+        var q = getJellyfinSearchQuery();
+        if (!q || q.length < 2) {
+            removeInlineSearchBox();
+            inlineSearchLastQuery = "";
+            return;
+        }
+        if (q === inlineSearchLastQuery && document.getElementById("mediahub-inline-search")) {
+            return;
+        }
+        inlineSearchLastQuery = q;
+        if (inlineSearchTimer) {
+            clearTimeout(inlineSearchTimer);
+        }
+        inlineSearchTimer = setTimeout(function () {
+            apiFetch("MediaHub/search?q=" + encodeURIComponent(q)).then(function (data) {
+                if (getJellyfinSearchQuery() !== q) {
+                    return;
+                }
+                var items = asArray(data && data.results ? data.results : data).filter(function (it) {
+                    var mt = String(pick(it, ["mediaType", "media_type"], "")).toLowerCase();
+                    return mt === "movie" || mt === "tv";
+                }).slice(0, 8);
+                renderInlineSearchBox(q, items);
+            }, function () {
+                // silently ignore inline search errors
+            });
+        }, 450);
+    }
+
+    function renderInlineSearchBox(query, items) {
+        if (!items || items.length === 0) {
+            removeInlineSearchBox();
+            return;
+        }
+        var host = document.querySelector(".searchResults, .searchPage .padded-top, .searchPage, main") || document.body;
+        if (!host) {
+            return;
+        }
+        var box = document.getElementById("mediahub-inline-search");
+        if (!box) {
+            box = document.createElement("div");
+            box.id = "mediahub-inline-search";
+            box.addEventListener("click", function (e) {
+                var target = e.target;
+                while (target && target !== box) {
+                    var act = target.getAttribute && target.getAttribute("data-mh-inline");
+                    if (act === "request-movie") {
+                        var mid = Number(target.getAttribute("data-id"));
+                        target.disabled = true;
+                        target.textContent = "Requesting...";
+                        apiFetch("MediaHub/request", {
+                            method: "POST",
+                            body: { mediaType: "movie", mediaId: mid }
+                        }).then(function () {
+                            target.textContent = "Requested";
+                            target.className = "mh-btn mh-btn-sm";
+                        }, function () {
+                            target.disabled = false;
+                            target.textContent = "+ Request";
+                        });
+                        return;
+                    }
+                    if (act === "open-seasons") {
+                        var tid = Number(target.getAttribute("data-id"));
+                        var ttitle = target.getAttribute("data-title") || "TV Show";
+                        state.activeTab = "discover";
+                        state.discoverQuery = query;
+                        state.discoverMode = "search";
+                        state.discoverItems = items;
+                        state.seasonPicker = { tmdbId: tid, title: ttitle, loading: true, seasons: [], selected: [], error: null };
+                        openDrawer();
+                        apiFetch("MediaHub/tv/" + tid).then(function (tvData) {
+                            if (!state.seasonPicker || state.seasonPicker.tmdbId !== tid) { return; }
+                            state.seasonPicker.loading = false;
+                            state.seasonPicker.seasons = asArray(pick(tvData, ["seasons"], []));
+                            renderActiveTab();
+                        }, function (err) {
+                            if (!state.seasonPicker || state.seasonPicker.tmdbId !== tid) { return; }
+                            state.seasonPicker.loading = false;
+                            state.seasonPicker.error = err ? err.message : "Failed";
+                            renderActiveTab();
+                        });
+                        return;
+                    }
+                    target = target.parentNode;
+                }
+            });
+            host.appendChild(box);
+        }
+
+        var html = [];
+        html.push('<div class="mh-inline-head">');
+        html.push('<h3 class="mh-inline-title">Not in Library? Request from Seerr</h3>');
+        html.push('<span class="mh-inline-sub">Media Hub &bull; "' + esc(query) + '"</span>');
+        html.push('</div>');
+        html.push('<div class="mh-inline-row">');
+        for (var i = 0; i < items.length; i++) {
+            var it = items[i];
+            var mt = String(pick(it, ["mediaType", "media_type"], "movie")).toLowerCase();
+            var id = pick(it, ["id", "tmdbId"], 0);
+            var title = pick(it, ["title", "name", "originalTitle", "originalName"], "Untitled");
+            var date = String(pick(it, ["releaseDate", "firstAirDate", "release_date", "first_air_date"], ""));
+            var year = date.length >= 4 ? date.substring(0, 4) : "";
+            var posterPath = pick(it, ["posterPath", "poster_path"], "");
+            var posterUrl = posterPath ? ("https://image.tmdb.org/t/p/w185" + posterPath) : "";
+            var mi = it.mediaInfo || it.media_info || null;
+            var st = mi ? Number(pick(mi, ["status"], 0)) : 0;
+
+            html.push('<div class="mh-inline-card">');
+            if (posterUrl) {
+                html.push('<img class="mh-inline-poster" src="' + esc(posterUrl) + '" alt="' + esc(title) + '" loading="lazy">');
+            } else {
+                html.push('<div class="mh-inline-poster">' + (mt === "tv" ? "TV" : "MOV") + '</div>');
+            }
+            html.push('<div class="mh-inline-info">');
+            html.push('<div><div class="mh-inline-name" title="' + esc(title) + '">' + esc(title) + '</div>');
+            html.push('<div class="mh-inline-meta"><span class="mh-pill">' + esc(mt.toUpperCase()) + '</span>' + (year ? '<span class="mh-media-year">' + esc(year) + '</span>' : '') + getStatusBadge(st) + '</div></div>');
+            html.push('<div>');
+            if (st === 5) {
+                html.push('<span class="mh-pill mh-pill-green">Available</span>');
+            } else if (mt === "movie") {
+                if (st === 0 || st === 1) {
+                    html.push('<button type="button" class="mh-btn mh-btn-sm mh-btn-primary" data-mh-inline="request-movie" data-id="' + esc(id) + '" data-title="' + esc(title) + '">+ Request</button>');
+                } else {
+                    html.push('<span class="mh-pill mh-pill-amber">Requested</span>');
+                }
+            } else {
+                html.push('<button type="button" class="mh-btn mh-btn-sm mh-btn-primary" data-mh-inline="open-seasons" data-id="' + esc(id) + '" data-title="' + esc(title) + '">' + (st === 4 ? "More Seasons" : "Select Seasons") + '</button>');
+            }
+            html.push('</div></div></div>');
+        }
+        html.push('</div>');
+        box.innerHTML = html.join("");
     }
 
     function handleGlobalKeydown(e) {

@@ -18,6 +18,16 @@ public class PluginConfiguration : BasePluginConfiguration
 
     public string QBittorrentPassword { get; set; } = string.Empty;
 
+    public string SabnzbdUrl { get; set; } = string.Empty;
+
+    public string SabnzbdApiKey { get; set; } = string.Empty;
+
+    public string TransmissionUrl { get; set; } = string.Empty;
+
+    public string TransmissionUsername { get; set; } = string.Empty;
+
+    public string TransmissionPassword { get; set; } = string.Empty;
+
     public string RadarrUrl { get; set; } = string.Empty;
 
     public string RadarrApiKey { get; set; } = string.Empty;
@@ -33,4 +43,6 @@ public class PluginConfiguration : BasePluginConfiguration
     public bool EnableHeaderButton { get; set; } = true;
 
     public bool EnableDirectIndexHtmlInjection { get; set; } = true;
+
+    public bool EnableInlineSearchIntegration { get; set; } = true;
 }

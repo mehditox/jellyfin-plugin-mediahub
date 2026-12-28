@@ -41,6 +41,14 @@
                         <div class="fieldDescription">Used automatically if neither JavaScript Injector nor File Transformation is installed and the Jellyfin web root is writable.</div>
                     </div>
 
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label">
+                            <input id="chkInlineSearch" type="checkbox" is="emby-checkbox" />
+                            <span>Inline Jellyfin Search integration (<strong>Request from Seerr</strong>)</span>
+                        </label>
+                        <div class="fieldDescription">Automatically shows matching Seerr titles with 1-click Request buttons inside Jellyfin's normal Search page.</div>
+                    </div>
+
                     <h3 style="margin-top:1.5em;">Seerr / Jellyseerr / Overseerr</h3>
                     <div class="inputContainer">
                         <label class="inputLabel inputLabelUnfocused" for="txtSeerrUrl">Seerr URL</label>
@@ -63,6 +71,30 @@
                     <div class="inputContainer">
                         <label class="inputLabel inputLabelUnfocused" for="txtQBittorrentPassword">Password (optional)</label>
                         <input id="txtQBittorrentPassword" type="password" is="emby-input" autocomplete="new-password" />
+                    </div>
+
+                    <h3 style="margin-top:1.5em;">SABnzbd (Optional — Usenet)</h3>
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="txtSabnzbdUrl">SABnzbd URL</label>
+                        <input id="txtSabnzbdUrl" type="text" is="emby-input" placeholder="http://sabnzbd:8080" />
+                    </div>
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="txtSabnzbdApiKey">SABnzbd API Key</label>
+                        <input id="txtSabnzbdApiKey" type="password" is="emby-input" autocomplete="new-password" />
+                    </div>
+
+                    <h3 style="margin-top:1.5em;">Transmission (Optional)</h3>
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="txtTransmissionUrl">Transmission URL (or RPC endpoint)</label>
+                        <input id="txtTransmissionUrl" type="text" is="emby-input" placeholder="http://transmission:9091" />
+                    </div>
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="txtTransmissionUsername">Username (optional)</label>
+                        <input id="txtTransmissionUsername" type="text" is="emby-input" />
+                    </div>
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="txtTransmissionPassword">Password (optional)</label>
+                        <input id="txtTransmissionPassword" type="password" is="emby-input" autocomplete="new-password" />
                     </div>
 
                     <h3 style="margin-top:1.5em;">Radarr</h3>
@@ -135,6 +167,11 @@
                         setVal("txtQBittorrentUrl", cfg.QBittorrentUrl);
                         setVal("txtQBittorrentUsername", cfg.QBittorrentUsername);
                         setVal("txtQBittorrentPassword", cfg.QBittorrentPassword);
+                        setVal("txtSabnzbdUrl", cfg.SabnzbdUrl);
+                        setVal("txtSabnzbdApiKey", cfg.SabnzbdApiKey);
+                        setVal("txtTransmissionUrl", cfg.TransmissionUrl);
+                        setVal("txtTransmissionUsername", cfg.TransmissionUsername);
+                        setVal("txtTransmissionPassword", cfg.TransmissionPassword);
                         setVal("txtRadarrUrl", cfg.RadarrUrl);
                         setVal("txtRadarrApiKey", cfg.RadarrApiKey);
                         setVal("txtSonarrUrl", cfg.SonarrUrl);
@@ -143,6 +180,7 @@
                         document.getElementById("chkAdminOnly").checked = cfg.AdminOnly !== false;
                         document.getElementById("chkEnableHeaderButton").checked = cfg.EnableHeaderButton !== false;
                         document.getElementById("chkDirectInject").checked = cfg.EnableDirectIndexHtmlInjection !== false;
+                        document.getElementById("chkInlineSearch").checked = cfg.EnableInlineSearchIntegration !== false;
                         Dashboard.hideLoadingMsg();
                     }, function () {
                         Dashboard.hideLoadingMsg();
@@ -161,6 +199,11 @@
                         cfg.QBittorrentUrl = getVal("txtQBittorrentUrl");
                         cfg.QBittorrentUsername = getVal("txtQBittorrentUsername");
                         cfg.QBittorrentPassword = getVal("txtQBittorrentPassword");
+                        cfg.SabnzbdUrl = getVal("txtSabnzbdUrl");
+                        cfg.SabnzbdApiKey = getVal("txtSabnzbdApiKey");
+                        cfg.TransmissionUrl = getVal("txtTransmissionUrl");
+                        cfg.TransmissionUsername = getVal("txtTransmissionUsername");
+                        cfg.TransmissionPassword = getVal("txtTransmissionPassword");
                         cfg.RadarrUrl = getVal("txtRadarrUrl");
                         cfg.RadarrApiKey = getVal("txtRadarrApiKey");
                         cfg.SonarrUrl = getVal("txtSonarrUrl");
@@ -169,6 +212,7 @@
                         cfg.AdminOnly = !!document.getElementById("chkAdminOnly").checked;
                         cfg.EnableHeaderButton = !!document.getElementById("chkEnableHeaderButton").checked;
                         cfg.EnableDirectIndexHtmlInjection = !!document.getElementById("chkDirectInject").checked;
+                        cfg.EnableInlineSearchIntegration = !!document.getElementById("chkInlineSearch").checked;
 
                         ApiClient.updatePluginConfiguration(pluginId, cfg).then(function (result) {
                             Dashboard.processPluginConfigurationUpdateResult(result);
@@ -196,7 +240,7 @@
                         return r.json();
                     }).then(function (data) {
                         var lines = [];
-                        ["seerr", "qbittorrent", "radarr", "sonarr", "storage"].forEach(function (key) {
+                        ["seerr", "qbittorrent", "sabnzbd", "transmission", "radarr", "sonarr", "storage"].forEach(function (key) {
                             var row = data[key];
                             if (!row) return;
                             var status = !row.configured ? "SKIP" : (row.ok ? "OK  " : "FAIL");
