@@ -14,10 +14,28 @@ namespace Jellyfin.Plugin.MediaHub.Api;
 public sealed class MediaHubController : ControllerBase
 {
     private readonly MediaHubService _service;
+    private readonly IAuthorizationService _authorizationService;
 
-    public MediaHubController(MediaHubService service)
+    public MediaHubController(MediaHubService service, IAuthorizationService authorizationService)
     {
         _service = service;
+        _authorizationService = authorizationService;
+    }
+
+    private async Task<bool> IsAdminAsync()
+    {
+        var result = await _authorizationService.AuthorizeAsync(User, "RequiresElevation").ConfigureAwait(false);
+        return result.Succeeded;
+    }
+
+    private async Task<bool> EnsureDiscoveryAuthorizedAsync()
+    {
+        if (Plugin.Instance?.Configuration.AdminOnly == false)
+        {
+            return true;
+        }
+
+        return await IsAdminAsync().ConfigureAwait(false);
     }
 
     /// <summary>
@@ -45,9 +63,10 @@ public sealed class MediaHubController : ControllerBase
     /// </summary>
     [HttpGet("ui-config")]
     [Authorize]
-    public IActionResult GetUiConfig()
+    public async Task<IActionResult> GetUiConfig()
     {
-        return Ok(_service.GetUiConfig());
+        var isAdmin = await IsAdminAsync().ConfigureAwait(false);
+        return Ok(_service.GetUiConfig(isAdmin));
     }
 
     [HttpGet("overview")]
@@ -59,9 +78,14 @@ public sealed class MediaHubController : ControllerBase
     }
 
     [HttpGet("trending")]
-    [Authorize(Policy = "RequiresElevation")]
+    [Authorize]
     public async Task<IActionResult> GetTrending(CancellationToken cancellationToken)
     {
+        if (!await EnsureDiscoveryAuthorizedAsync().ConfigureAwait(false))
+        {
+            return Forbid();
+        }
+
         var (configured, statusCode, data, error) = await _service.GetTrendingAsync(cancellationToken).ConfigureAwait(false);
         if (!configured)
         {
@@ -72,9 +96,14 @@ public sealed class MediaHubController : ControllerBase
     }
 
     [HttpGet("search")]
-    [Authorize(Policy = "RequiresElevation")]
+    [Authorize]
     public async Task<IActionResult> Search([FromQuery] string q = "", CancellationToken cancellationToken = default)
     {
+        if (!await EnsureDiscoveryAuthorizedAsync().ConfigureAwait(false))
+        {
+            return Forbid();
+        }
+
         var (configured, statusCode, data, error) = await _service.SearchAsync(q, cancellationToken).ConfigureAwait(false);
         if (!configured)
         {
@@ -85,9 +114,14 @@ public sealed class MediaHubController : ControllerBase
     }
 
     [HttpGet("tv/{tmdbId:int}")]
-    [Authorize(Policy = "RequiresElevation")]
+    [Authorize]
     public async Task<IActionResult> GetTvDetails(int tmdbId, CancellationToken cancellationToken)
     {
+        if (!await EnsureDiscoveryAuthorizedAsync().ConfigureAwait(false))
+        {
+            return Forbid();
+        }
+
         var (configured, statusCode, data, error) = await _service.GetTvDetailsAsync(tmdbId, cancellationToken).ConfigureAwait(false);
         if (!configured)
         {
@@ -98,9 +132,14 @@ public sealed class MediaHubController : ControllerBase
     }
 
     [HttpPost("request")]
-    [Authorize(Policy = "RequiresElevation")]
+    [Authorize]
     public async Task<IActionResult> CreateRequest([FromBody] MediaRequestPayload payload, CancellationToken cancellationToken)
     {
+        if (!await EnsureDiscoveryAuthorizedAsync().ConfigureAwait(false))
+        {
+            return Forbid();
+        }
+
         var (configured, statusCode, data, error) = await _service.CreateRequestAsync(payload, cancellationToken).ConfigureAwait(false);
         if (!configured)
         {

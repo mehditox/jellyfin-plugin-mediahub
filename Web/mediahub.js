@@ -10,6 +10,8 @@
     var STYLE_ID = "mediahub-styles";
     var BTN_ID = "mediahub-header-btn";
     var BADGE_ID = "mediahub-header-badge";
+    var FAB_ID = "mediahub-fab";
+    var FAB_BADGE_ID = "mediahub-fab-badge";
     var ROOT_ID = "mediahub-drawer-root";
     var POLL_MS = 1000;
     var REFRESH_MS = 5000;
@@ -242,201 +244,388 @@
         style.type = "text/css";
         style.textContent = [
             "#" + BTN_ID + " {",
-            "  display: inline-flex; align-items: center; gap: 6px;",
-            "  height: 32px; padding: 0 12px; margin: 0 6px;",
-            "  border: 1px solid rgba(0, 164, 220, 0.55);",
+            "  position: relative;",
+            "  display: inline-flex; align-items: center; justify-content: center;",
+            "  height: 32px; padding: 0 13px; margin: 0 8px 0 4px;",
+            "  border: 1px solid rgba(0, 164, 220, 0.42);",
             "  border-radius: 999px;",
-            "  background: rgba(0, 164, 220, 0.16);",
-            "  color: #eaf7ff; font-size: 13px; font-weight: 600;",
+            "  background: rgba(15, 22, 32, 0.72);",
+            "  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);",
+            "  color: #edf7ff; font-size: 13px; font-weight: 600;",
             "  line-height: 1; cursor: pointer; white-space: nowrap;",
             "  vertical-align: middle; flex-shrink: 0;",
-            "  transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;",
+            "  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.24);",
+            "  transition: background 0.16s ease, border-color 0.16s ease, transform 0.14s ease, box-shadow 0.16s ease;",
             "}",
             "#" + BTN_ID + ":hover {",
-            "  background: rgba(0, 164, 220, 0.30);",
-            "  border-color: rgba(0, 164, 220, 0.90);",
+            "  background: rgba(0, 153, 214, 0.26);",
+            "  border-color: rgba(0, 164, 220, 0.85);",
+            "  box-shadow: 0 4px 14px rgba(0, 153, 214, 0.22);",
             "  transform: translateY(-1px);",
             "}",
             "#" + BTN_ID + ":focus { outline: none; box-shadow: 0 0 0 2px rgba(0, 164, 220, 0.45); }",
+            "#" + BTN_ID + " .mh-btn-plus {",
+            "  font-size: 16px; font-weight: 700; line-height: 1; color: #38c0f0;",
+            "}",
+            "#" + BTN_ID + " .mh-btn-label {",
+            "  margin-left: 5px; letter-spacing: 0.1px;",
+            "}",
             "#" + BADGE_ID + " {",
             "  display: inline-flex; align-items: center; justify-content: center;",
-            "  min-width: 18px; height: 18px; padding: 0 5px;",
-            "  border-radius: 999px; background: #00a4dc; color: #06131c;",
-            "  font-size: 11px; font-weight: 700; line-height: 1;",
+            "  min-width: 18px; height: 18px; padding: 0 5px; margin-left: 7px;",
+            "  border-radius: 999px; background: #0099d6; color: #ffffff;",
+            "  font-size: 10.5px; font-weight: 700; line-height: 1;",
             "}",
             "#" + BADGE_ID + ".mh-hidden { display: none; }",
+            "#" + FAB_ID + " {",
+            "  position: fixed;",
+            "  right: 16px;",
+            "  bottom: calc(18px + env(safe-area-inset-bottom, 0px));",
+            "  z-index: 109990;",
+            "  width: 52px; height: 52px; padding: 0;",
+            "  border-radius: 50%;",
+            "  border: 1px solid rgba(112, 212, 250, 0.45);",
+            "  background: linear-gradient(135deg, #0099d6 0%, #0077b3 100%);",
+            "  color: #ffffff; font-size: 26px; font-weight: 600; line-height: 1;",
+            "  display: flex; align-items: center; justify-content: center;",
+            "  cursor: pointer;",
+            "  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.46), 0 0 0 1px rgba(0, 164, 220, 0.25);",
+            "  -webkit-tap-highlight-color: transparent;",
+            "  transition: transform 0.15s ease, box-shadow 0.15s ease;",
+            "}",
+            "#" + FAB_ID + ":active { transform: scale(0.94); }",
+            "#" + FAB_ID + ":focus { outline: none; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.46), 0 0 0 3px rgba(0, 164, 220, 0.45); }",
+            "#" + FAB_BADGE_ID + " {",
+            "  position: absolute; top: -2px; right: -2px;",
+            "  display: inline-flex; align-items: center; justify-content: center;",
+            "  min-width: 19px; height: 19px; padding: 0 5px;",
+            "  border-radius: 999px; background: #ff5b57; color: #ffffff;",
+            "  border: 2px solid #0f131b;",
+            "  font-size: 10px; font-weight: 700; line-height: 1;",
+            "}",
+            "#" + FAB_BADGE_ID + ".mh-hidden { display: none; }",
             "#" + ROOT_ID + " {",
             "  position: fixed; top: 0; right: 0; bottom: 0; left: 0;",
             "  z-index: 110000; pointer-events: none;",
             "  font-family: 'Noto Sans', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;",
-            "  color: #f0f3f7;",
+            "  color: #f0f4f8;",
+            "  -webkit-font-smoothing: antialiased;",
             "}",
+            "#" + ROOT_ID + " *, #" + ROOT_ID + " *:before, #" + ROOT_ID + " *:after { box-sizing: border-box; }",
             "#" + ROOT_ID + ".mh-open { pointer-events: auto; }",
             ".mh-backdrop {",
             "  position: absolute; top: 0; right: 0; bottom: 0; left: 0;",
-            "  background: rgba(5, 8, 13, 0.62);",
-            "  opacity: 0; transition: opacity 0.2s ease;",
+            "  background: rgba(5, 8, 13, 0.64);",
+            "  opacity: 0; transition: opacity 0.22s ease;",
             "}",
             "#" + ROOT_ID + ".mh-open .mh-backdrop { opacity: 1; }",
             ".mh-panel {",
             "  position: absolute; top: 0; right: 0; bottom: 0;",
             "  width: 100%; max-width: 580px;",
-            "  background: rgba(16, 20, 28, 0.97);",
-            "  border-left: 1px solid rgba(255, 255, 255, 0.10);",
-            "  box-shadow: -12px 0 40px rgba(0, 0, 0, 0.55);",
+            "  background: rgba(15, 19, 27, 0.96);",
+            "  -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);",
+            "  border-left: 1px solid rgba(255, 255, 255, 0.09);",
+            "  box-shadow: -16px 0 48px rgba(0, 0, 0, 0.58);",
             "  display: flex; flex-direction: column;",
-            "  transform: translateX(100%); transition: transform 0.22s ease;",
+            "  transform: translateX(100%); transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);",
             "}",
             "#" + ROOT_ID + ".mh-open .mh-panel { transform: translateX(0); }",
             ".mh-header {",
             "  display: flex; align-items: center; justify-content: space-between;",
-            "  padding: 16px 20px 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.08);",
+            "  padding: 16px 20px 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.07);",
             "  flex-shrink: 0;",
             "}",
-            ".mh-title-wrap { display: flex; align-items: center; gap: 10px; }",
-            ".mh-title { font-size: 18px; font-weight: 700; margin: 0; letter-spacing: 0.2px; }",
-            ".mh-shortcut { font-size: 11px; color: rgba(255, 255, 255, 0.48); background: rgba(255, 255, 255, 0.07); padding: 2px 6px; border-radius: 4px; }",
-            ".mh-header-actions { display: flex; align-items: center; gap: 6px; }",
+            ".mh-title-wrap { display: flex; align-items: center; min-width: 0; margin-right: 12px; }",
+            ".mh-title {",
+            "  font-size: 18px; font-weight: 700; margin: 0; letter-spacing: 0.2px;",
+            "  color: #f6f9fc; white-space: nowrap;",
+            "}",
+            ".mh-shortcut {",
+            "  margin-left: 10px; font-size: 11px; font-weight: 600;",
+            "  color: rgba(255, 255, 255, 0.46);",
+            "  background: rgba(255, 255, 255, 0.06);",
+            "  border: 1px solid rgba(255, 255, 255, 0.08);",
+            "  padding: 2px 7px; border-radius: 5px; white-space: nowrap;",
+            "}",
+            ".mh-header-actions { display: flex; align-items: center; flex-shrink: 0; }",
             ".mh-icon-btn {",
             "  display: inline-flex; align-items: center; justify-content: center;",
-            "  width: 32px; height: 32px; border-radius: 8px;",
+            "  width: 34px; height: 34px; margin-right: 8px; border-radius: 999px;",
             "  border: 1px solid rgba(255, 255, 255, 0.10);",
-            "  background: rgba(255, 255, 255, 0.05); color: #dce3ec;",
+            "  background: rgba(255, 255, 255, 0.06); color: #dce4ee;",
             "  cursor: pointer; font-size: 16px; line-height: 1;",
+            "  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;",
+            "  -webkit-tap-highlight-color: transparent;",
             "}",
-            ".mh-icon-btn:hover { background: rgba(255, 255, 255, 0.14); color: #fff; }",
+            ".mh-icon-btn:last-child { margin-right: 0; }",
+            ".mh-icon-btn:hover { background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.20); color: #ffffff; }",
             ".mh-tabs {",
-            "  display: flex; gap: 6px; padding: 10px 20px;",
-            "  border-bottom: 1px solid rgba(255, 255, 255, 0.08);",
+            "  padding: 12px 20px 10px;",
+            "  border-bottom: 1px solid rgba(255, 255, 255, 0.07);",
             "  flex-shrink: 0;",
             "}",
+            ".mh-tabs.mh-tabs-hidden { display: none; }",
+            ".mh-tabs-track {",
+            "  display: flex; align-items: stretch;",
+            "  padding: 4px; border-radius: 12px;",
+            "  background: rgba(255, 255, 255, 0.05);",
+            "  border: 1px solid rgba(255, 255, 255, 0.07);",
+            "}",
             ".mh-tab {",
-            "  flex: 1; padding: 8px 10px; border-radius: 8px;",
-            "  border: 1px solid transparent; background: transparent;",
-            "  color: rgba(255, 255, 255, 0.65); font-size: 12.5px; font-weight: 600;",
-            "  cursor: pointer; transition: background 0.15s ease, color 0.15s ease;",
-            "  white-space: nowrap;",
+            "  flex: 1 1 0; min-width: 0; padding: 9px 10px; margin-right: 4px;",
+            "  border-radius: 9px; border: 1px solid transparent; background: transparent;",
+            "  color: rgba(226, 234, 244, 0.66); font-size: 12.5px; font-weight: 600;",
+            "  line-height: 1.2; text-align: center; cursor: pointer;",
+            "  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;",
+            "  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;",
+            "  -webkit-tap-highlight-color: transparent;",
             "}",
-            ".mh-tab:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }",
+            ".mh-tab:last-child { margin-right: 0; }",
+            ".mh-tab:hover { background: rgba(255, 255, 255, 0.06); color: #ffffff; }",
             ".mh-tab.mh-active {",
-            "  background: rgba(0, 164, 220, 0.18);",
-            "  border-color: rgba(0, 164, 220, 0.45);",
-            "  color: #e9f7ff;",
+            "  background: rgba(0, 153, 214, 0.24);",
+            "  border-color: rgba(0, 164, 220, 0.48);",
+            "  color: #f4fbff;",
+            "  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);",
             "}",
-            ".mh-body { flex: 1; overflow-y: auto; padding: 16px 20px 24px; }",
-            ".mh-section { margin-bottom: 22px; }",
+            ".mh-body {",
+            "  flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;",
+            "  padding: 16px 20px 28px;",
+            "}",
+            ".mh-section { margin-bottom: 24px; }",
+            ".mh-section:last-child { margin-bottom: 0; }",
             ".mh-section-head {",
             "  display: flex; align-items: center; justify-content: space-between;",
-            "  gap: 8px; margin-bottom: 10px;",
+            "  flex-wrap: wrap; margin-bottom: 12px;",
             "}",
             ".mh-section-title {",
-            "  font-size: 13px; font-weight: 700; text-transform: uppercase;",
-            "  letter-spacing: 0.7px; color: rgba(255, 255, 255, 0.72); margin: 0;",
+            "  font-size: 12.5px; font-weight: 700; text-transform: uppercase;",
+            "  letter-spacing: 0.8px; color: rgba(226, 234, 244, 0.72);",
+            "  margin: 0 10px 0 0;",
             "}",
-            ".mh-muted { color: rgba(255, 255, 255, 0.56); font-size: 12.5px; }",
+            ".mh-muted { color: #9fb0c4; font-size: 12.5px; }",
             ".mh-empty {",
-            "  padding: 20px; border-radius: 10px;",
-            "  border: 1px dashed rgba(255, 255, 255, 0.16);",
-            "  background: rgba(255, 255, 255, 0.03);",
-            "  text-align: center; color: rgba(255, 255, 255, 0.66); font-size: 13px;",
+            "  padding: 22px 18px; border-radius: 12px;",
+            "  border: 1px dashed rgba(255, 255, 255, 0.14);",
+            "  background: rgba(255, 255, 255, 0.028);",
+            "  text-align: center; color: #9fb0c4; font-size: 13px; line-height: 1.45;",
             "}",
-            ".mh-search-row { display: flex; gap: 8px; margin-bottom: 14px; }",
+            ".mh-search-row {",
+            "  display: flex; align-items: center; margin-bottom: 16px;",
+            "}",
             ".mh-input {",
-            "  flex: 1; height: 38px; padding: 0 12px; border-radius: 8px;",
-            "  border: 1px solid rgba(255, 255, 255, 0.16);",
-            "  background: rgba(255, 255, 255, 0.06); color: #fff;",
-            "  font-size: 13.5px; outline: none;",
-            "}",
-            ".mh-input:focus { border-color: #00a4dc; background: rgba(255, 255, 255, 0.09); }",
-            ".mh-btn {",
-            "  display: inline-flex; align-items: center; justify-content: center; gap: 5px;",
-            "  padding: 6px 11px; border-radius: 7px;",
+            "  flex: 1; min-width: 0; height: 40px; padding: 0 14px; margin-right: 8px;",
+            "  border-radius: 999px;",
             "  border: 1px solid rgba(255, 255, 255, 0.14);",
-            "  background: rgba(255, 255, 255, 0.07); color: #f0f3f7;",
-            "  font-size: 12px; font-weight: 600; cursor: pointer;",
-            "  white-space: nowrap; transition: background 0.14s ease;",
+            "  background: rgba(255, 255, 255, 0.06); color: #f6f9fc;",
+            "  font-size: 14px; outline: none;",
+            "  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;",
             "}",
-            ".mh-btn:hover { background: rgba(255, 255, 255, 0.15); }",
-            ".mh-btn:disabled { opacity: 0.5; cursor: default; }",
+            ".mh-input:focus {",
+            "  border-color: #00a4dc; background: rgba(255, 255, 255, 0.09);",
+            "  box-shadow: 0 0 0 3px rgba(0, 164, 220, 0.18);",
+            "}",
+            ".mh-input::placeholder { color: rgba(210, 222, 236, 0.45); }",
+            ".mh-search-row .mh-btn { height: 40px; padding: 0 16px; margin-right: 8px; flex-shrink: 0; }",
+            ".mh-search-row .mh-btn:last-child { margin-right: 0; }",
+            ".mh-btn {",
+            "  display: inline-flex; align-items: center; justify-content: center;",
+            "  padding: 8px 14px; border-radius: 999px;",
+            "  border: 1px solid rgba(255, 255, 255, 0.14);",
+            "  background: rgba(255, 255, 255, 0.07); color: #edf2f7;",
+            "  font-size: 12.5px; font-weight: 600; line-height: 1.1; cursor: pointer;",
+            "  white-space: nowrap; -webkit-tap-highlight-color: transparent;",
+            "  transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;",
+            "}",
+            ".mh-btn:hover { background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.24); }",
+            ".mh-btn:active { transform: scale(0.97); }",
+            ".mh-btn:disabled { opacity: 0.48; cursor: default; transform: none; }",
             ".mh-btn-primary {",
-            "  background: #00a4dc; border-color: #00a4dc; color: #051621;",
+            "  background: #0099d6; border-color: #00a4dc; color: #ffffff;",
+            "  box-shadow: 0 2px 8px rgba(0, 153, 214, 0.25);",
             "}",
-            ".mh-btn-primary:hover { background: #1cb6ec; }",
+            ".mh-btn-primary:hover { background: #00a4dc; border-color: #29baec; color: #ffffff; }",
             ".mh-btn-warn {",
-            "  background: rgba(245, 166, 35, 0.18); border-color: rgba(245, 166, 35, 0.45); color: #ffd48a;",
+            "  background: rgba(245, 166, 35, 0.16); border-color: rgba(245, 166, 35, 0.42); color: #ffd996;",
             "}",
-            ".mh-btn-warn:hover { background: rgba(245, 166, 35, 0.30); }",
-            ".mh-btn-sm { padding: 4px 8px; font-size: 11px; border-radius: 6px; }",
-            ".mh-grid {",
-            "  display: grid; grid-template-columns: 1fr; gap: 10px;",
-            "}",
+            ".mh-btn-warn:hover { background: rgba(245, 166, 35, 0.28); border-color: rgba(245, 166, 35, 0.65); }",
+            ".mh-btn-sm { padding: 6px 12px; font-size: 12px; }",
+            ".mh-grid { display: block; }",
             ".mh-media-card {",
-            "  display: flex; gap: 12px; padding: 10px; border-radius: 10px;",
-            "  background: rgba(255, 255, 255, 0.04);",
+            "  display: flex; align-items: flex-start;",
+            "  padding: 12px; margin-bottom: 12px; border-radius: 12px;",
+            "  background: rgba(255, 255, 255, 0.038);",
             "  border: 1px solid rgba(255, 255, 255, 0.08);",
+            "  transition: background 0.16s ease, border-color 0.16s ease;",
+            "}",
+            ".mh-media-card:last-child { margin-bottom: 0; }",
+            ".mh-media-card:hover {",
+            "  background: rgba(255, 255, 255, 0.062);",
+            "  border-color: rgba(0, 164, 220, 0.28);",
             "}",
             ".mh-poster {",
-            "  width: 58px; height: 87px; border-radius: 6px; flex-shrink: 0;",
-            "  object-fit: cover; background: linear-gradient(135deg, #1b2838, #101620);",
+            "  width: 68px; height: 102px; margin-right: 14px;",
+            "  border-radius: 8px; flex-shrink: 0;",
+            "  object-fit: cover;",
+            "  background: linear-gradient(145deg, #1d2a3a, #101722);",
+            "  border: 1px solid rgba(255, 255, 255, 0.08);",
+            "  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.36);",
             "  display: flex; align-items: center; justify-content: center;",
-            "  color: rgba(255, 255, 255, 0.35); font-size: 11px; font-weight: 700;",
+            "  color: rgba(255, 255, 255, 0.42); font-size: 11px; font-weight: 700; letter-spacing: 0.6px;",
             "}",
             ".mh-media-info { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; }",
-            ".mh-media-title { font-size: 14px; font-weight: 700; color: #fff; margin: 0 0 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }",
-            ".mh-media-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 5px; font-size: 11.5px; color: rgba(255, 255, 255, 0.62); }",
-            ".mh-media-overview { font-size: 12px; color: rgba(255, 255, 255, 0.62); line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 7px; }",
-            ".mh-actions { display: flex; flex-wrap: wrap; gap: 6px; }",
+            ".mh-media-title {",
+            "  font-size: 15px; font-weight: 700; color: #f6f9fc;",
+            "  margin: 0 0 6px; line-height: 1.25;",
+            "  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;",
+            "}",
+            ".mh-media-meta {",
+            "  display: flex; flex-wrap: wrap; align-items: center;",
+            "  margin-bottom: 6px; font-size: 12px; color: #9fb0c4;",
+            "}",
+            ".mh-media-meta > * { margin-right: 6px; margin-bottom: 4px; }",
+            ".mh-media-meta > *:last-child { margin-right: 0; }",
+            ".mh-media-year { font-size: 12px; color: #b8c4d4; font-weight: 500; }",
+            ".mh-media-overview {",
+            "  font-size: 12.5px; color: #b8c4d4; line-height: 1.45;",
+            "  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;",
+            "  overflow: hidden; margin-bottom: 10px;",
+            "}",
+            ".mh-actions {",
+            "  display: flex; flex-wrap: wrap; align-items: center;",
+            "  margin-bottom: -6px;",
+            "}",
+            ".mh-actions > * { margin-right: 8px; margin-bottom: 6px; }",
+            ".mh-actions > *:last-child { margin-right: 0; }",
             ".mh-pill {",
-            "  display: inline-flex; align-items: center; padding: 2px 7px;",
+            "  display: inline-flex; align-items: center; padding: 2px 8px;",
             "  border-radius: 999px; font-size: 10.5px; font-weight: 700;",
-            "  text-transform: uppercase; letter-spacing: 0.3px;",
-            "  background: rgba(255, 255, 255, 0.10); color: #dce3ec;",
-            "}",
-            ".mh-pill-green { background: rgba(82, 181, 75, 0.22); color: #8ee587; }",
-            ".mh-pill-blue { background: rgba(0, 164, 220, 0.22); color: #7ad7f9; }",
-            ".mh-pill-amber { background: rgba(245, 166, 35, 0.22); color: #ffd48a; }",
-            ".mh-pill-red { background: rgba(229, 57, 53, 0.22); color: #ff9c99; }",
-            ".mh-season-box {",
-            "  margin-top: 8px; padding: 10px; border-radius: 8px;",
-            "  background: rgba(0, 0, 0, 0.28); border: 1px solid rgba(255, 255, 255, 0.10);",
-            "}",
-            ".mh-season-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }",
-            ".mh-season-chip {",
-            "  display: inline-flex; align-items: center; gap: 5px;",
-            "  padding: 4px 8px; border-radius: 6px; font-size: 12px;",
-            "  background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12);",
-            "  cursor: pointer;",
-            "}",
-            ".mh-season-chip input { margin: 0; }",
-            ".mh-card {",
-            "  padding: 11px 12px; border-radius: 10px;",
-            "  background: rgba(255, 255, 255, 0.04);",
+            "  line-height: 1.3; text-transform: uppercase; letter-spacing: 0.4px;",
+            "  background: rgba(255, 255, 255, 0.10); color: #dce4ee;",
             "  border: 1px solid rgba(255, 255, 255, 0.08);",
-            "  margin-bottom: 9px;",
+            "  white-space: nowrap;",
             "}",
-            ".mh-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 6px; }",
-            ".mh-card-name { font-size: 13px; font-weight: 600; color: #fff; word-break: break-word; line-height: 1.3; }",
-            ".mh-progress { height: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.10); overflow: hidden; margin: 7px 0; }",
-            ".mh-progress-fill { height: 100%; border-radius: 999px; background: #00a4dc; transition: width 0.25s ease; }",
-            ".mh-progress-green { background: #52b54b; }",
-            ".mh-progress-amber { background: #f5a623; }",
-            ".mh-progress-red { background: #e53935; }",
-            ".mh-stats-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 11.5px; color: rgba(255, 255, 255, 0.65); margin-bottom: 8px; }",
-            ".mh-kv-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }",
-            ".mh-kv { padding: 9px 10px; border-radius: 8px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.07); }",
-            ".mh-kv-label { font-size: 11px; color: rgba(255, 255, 255, 0.55); margin-bottom: 2px; text-transform: uppercase; letter-spacing: 0.4px; }",
-            ".mh-kv-value { font-size: 13.5px; font-weight: 700; color: #fff; word-break: break-word; }",
+            ".mh-pill-green { background: rgba(82, 181, 75, 0.20); border-color: rgba(82, 181, 75, 0.34); color: #96ea8f; }",
+            ".mh-pill-blue { background: rgba(0, 153, 214, 0.22); border-color: rgba(0, 164, 220, 0.38); color: #82dcff; }",
+            ".mh-pill-amber { background: rgba(245, 166, 35, 0.20); border-color: rgba(245, 166, 35, 0.36); color: #ffd996; }",
+            ".mh-pill-red { background: rgba(229, 57, 53, 0.20); border-color: rgba(229, 57, 53, 0.36); color: #ffaaa8; }",
+            ".mh-season-box {",
+            "  margin-top: 10px; padding: 12px; border-radius: 10px;",
+            "  background: rgba(6, 10, 16, 0.52); border: 1px solid rgba(255, 255, 255, 0.10);",
+            "}",
+            ".mh-season-head {",
+            "  display: flex; align-items: center; justify-content: space-between;",
+            "  flex-wrap: wrap; margin-bottom: 8px;",
+            "}",
+            ".mh-season-head .mh-muted { margin-right: 8px; }",
+            ".mh-season-list { display: flex; flex-wrap: wrap; margin: 6px 0 6px; }",
+            ".mh-season-chip {",
+            "  display: inline-flex; align-items: center;",
+            "  padding: 6px 10px; margin-right: 7px; margin-bottom: 7px;",
+            "  border-radius: 8px; font-size: 12px; font-weight: 600; color: #e6edf5;",
+            "  background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12);",
+            "  cursor: pointer; -webkit-tap-highlight-color: transparent;",
+            "  transition: background 0.14s ease, border-color 0.14s ease;",
+            "}",
+            ".mh-season-chip:hover { background: rgba(0, 153, 214, 0.18); border-color: rgba(0, 164, 220, 0.42); }",
+            ".mh-season-chip input { margin: 0 6px 0 0; cursor: pointer; }",
+            ".mh-card {",
+            "  padding: 13px 14px; border-radius: 12px;",
+            "  background: rgba(255, 255, 255, 0.038);",
+            "  border: 1px solid rgba(255, 255, 255, 0.08);",
+            "  margin-bottom: 12px;",
+            "  transition: border-color 0.15s ease, background 0.15s ease;",
+            "}",
+            ".mh-card:last-child { margin-bottom: 0; }",
+            ".mh-card:hover { background: rgba(255, 255, 255, 0.055); border-color: rgba(255, 255, 255, 0.14); }",
+            ".mh-card-top {",
+            "  display: flex; align-items: flex-start; justify-content: space-between;",
+            "  margin-bottom: 8px;",
+            "}",
+            ".mh-card-name {",
+            "  flex: 1; min-width: 0; margin-right: 10px;",
+            "  font-size: 13.5px; font-weight: 600; color: #f6f9fc;",
+            "  word-break: break-word; line-height: 1.35;",
+            "}",
+            ".mh-progress {",
+            "  height: 7px; border-radius: 999px;",
+            "  background: rgba(255, 255, 255, 0.09); overflow: hidden; margin: 9px 0;",
+            "}",
+            ".mh-progress-fill {",
+            "  height: 100%; border-radius: 999px;",
+            "  background: linear-gradient(90deg, #0088cc 0%, #1cb6ec 100%);",
+            "  transition: width 0.28s ease;",
+            "}",
+            ".mh-progress-green { background: linear-gradient(90deg, #3e9c38 0%, #64d15d 100%); }",
+            ".mh-progress-amber { background: linear-gradient(90deg, #d68910 0%, #f5b041 100%); }",
+            ".mh-progress-red { background: linear-gradient(90deg, #c0392b 0%, #e74c3c 100%); }",
+            ".mh-stats-row {",
+            "  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;",
+            "  font-size: 12px; color: #9fb0c4; margin-bottom: 8px;",
+            "}",
+            ".mh-stats-row > * { margin-right: 10px; margin-bottom: 4px; }",
+            ".mh-stats-row > *:last-child { margin-right: 0; }",
+            ".mh-kv-grid { display: flex; flex-wrap: wrap; margin: 10px -4px -8px; }",
+            ".mh-kv-wrap { width: 50%; padding: 0 4px 8px; }",
+            ".mh-kv {",
+            "  height: 100%; padding: 10px 12px; border-radius: 10px;",
+            "  background: rgba(255, 255, 255, 0.038); border: 1px solid rgba(255, 255, 255, 0.08);",
+            "}",
+            ".mh-kv-label {",
+            "  font-size: 10.5px; font-weight: 600; color: #8fa3ba;",
+            "  margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px;",
+            "}",
+            ".mh-kv-value { font-size: 13.5px; font-weight: 700; color: #f6f9fc; word-break: break-word; }",
             ".mh-toast {",
-            "  position: absolute; left: 20px; right: 20px; bottom: 16px;",
-            "  padding: 10px 14px; border-radius: 9px;",
-            "  background: #142636; border: 1px solid rgba(0, 164, 220, 0.55);",
-            "  color: #eaf7ff; font-size: 12.5px; font-weight: 600;",
-            "  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);",
+            "  position: absolute; left: 20px; right: 20px; bottom: 18px;",
+            "  padding: 11px 16px; border-radius: 12px;",
+            "  background: rgba(18, 38, 56, 0.96); border: 1px solid rgba(0, 164, 220, 0.55);",
+            "  color: #edf7ff; font-size: 13px; font-weight: 600;",
+            "  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);",
             "  opacity: 0; pointer-events: none; transform: translateY(8px);",
             "  transition: opacity 0.18s ease, transform 0.18s ease;",
             "}",
             ".mh-toast.mh-show { opacity: 1; transform: translateY(0); }",
-            ".mh-toast.mh-err { background: #361616; border-color: rgba(229, 57, 53, 0.65); color: #ffd4d2; }"
+            ".mh-toast.mh-err { background: rgba(58, 20, 22, 0.96); border-color: rgba(229, 57, 53, 0.65); color: #ffd4d2; }",
+            "@media (hover: none) and (pointer: coarse) {",
+            "  .mh-shortcut { display: none; }",
+            "}",
+            "@media (max-width: 640px) {",
+            "  #" + BTN_ID + " {",
+            "    width: 36px; height: 36px; padding: 0; margin: 0 4px;",
+            "    border-radius: 50%;",
+            "  }",
+            "  #" + BTN_ID + " .mh-btn-label { display: none; }",
+            "  #" + BTN_ID + " .mh-btn-plus { font-size: 19px; }",
+            "  #" + BADGE_ID + " {",
+            "    position: absolute; top: -3px; right: -3px;",
+            "    min-width: 15px; height: 15px; padding: 0 4px; margin-left: 0;",
+            "    font-size: 9px; border: 1.5px solid #0f131b;",
+            "  }",
+            "  .mh-panel {",
+            "    max-width: 100vw; width: 100vw;",
+            "    border-left: none; box-shadow: none;",
+            "  }",
+            "  .mh-header {",
+            "    padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;",
+            "  }",
+            "  .mh-shortcut { display: none; }",
+            "  .mh-icon-btn { width: 42px; height: 42px; font-size: 18px; }",
+            "  .mh-tabs { padding: 10px 14px; }",
+            "  .mh-tab { min-height: 42px; padding: 10px 8px; font-size: 12px; }",
+            "  .mh-body {",
+            "    padding: 14px 14px calc(24px + env(safe-area-inset-bottom, 0px));",
+            "  }",
+            "  .mh-input { font-size: 16px; height: 44px; }",
+            "  .mh-search-row .mh-btn { height: 44px; padding: 0 16px; font-size: 13.5px; }",
+            "  .mh-btn { min-height: 42px; padding: 10px 15px; font-size: 13px; }",
+            "  .mh-btn-sm { min-height: 38px; padding: 8px 13px; font-size: 12.5px; }",
+            "  .mh-season-chip { min-height: 42px; padding: 8px 12px; font-size: 13px; }",
+            "  .mh-toast {",
+            "    left: 14px; right: 14px;",
+            "    bottom: calc(16px + env(safe-area-inset-bottom, 0px));",
+            "  }",
+            "}"
         ].join("\n");
         document.head.appendChild(style);
     }
@@ -505,17 +694,20 @@
     }
 
     function updateBadge() {
-        var badge = document.getElementById(BADGE_ID);
-        if (!badge) {
-            return;
-        }
-        var count = state.activeDownloadCount || 0;
-        if (count > 0) {
-            badge.textContent = String(count);
-            badge.className = "";
-        } else {
-            badge.textContent = "0";
-            badge.className = "mh-hidden";
+        var count = state.isAdmin ? (state.activeDownloadCount || 0) : 0;
+        var ids = [BADGE_ID, FAB_BADGE_ID];
+        for (var i = 0; i < ids.length; i++) {
+            var badge = document.getElementById(ids[i]);
+            if (!badge) {
+                continue;
+            }
+            if (count > 0) {
+                badge.textContent = String(count);
+                badge.className = "";
+            } else {
+                badge.textContent = "0";
+                badge.className = "mh-hidden";
+            }
         }
     }
 
@@ -526,14 +718,20 @@
         btn.title = "Media Hub (Ctrl+Shift+R)";
         btn.setAttribute("aria-label", "Open Media Hub");
 
+        var plus = document.createElement("span");
+        plus.className = "mh-btn-plus";
+        plus.textContent = "+";
+
         var label = document.createElement("span");
-        label.textContent = "+ Request";
+        label.className = "mh-btn-label";
+        label.textContent = "Request";
 
         var badge = document.createElement("span");
         badge.id = BADGE_ID;
         badge.className = "mh-hidden";
         badge.textContent = "0";
 
+        btn.appendChild(plus);
         btn.appendChild(label);
         btn.appendChild(badge);
         btn.addEventListener("click", function (e) {
@@ -544,6 +742,49 @@
         return btn;
     }
 
+    function mountFabButton() {
+        if (!state.allowed || !document.body) {
+            unmountFabButton();
+            return;
+        }
+        var existing = document.getElementById(FAB_ID);
+        if (existing) {
+            updateBadge();
+            return;
+        }
+        var fab = document.createElement("button");
+        fab.id = FAB_ID;
+        fab.type = "button";
+        fab.title = "Media Hub";
+        fab.setAttribute("aria-label", "Open Media Hub");
+
+        var plus = document.createElement("span");
+        plus.textContent = "+";
+        plus.setAttribute("aria-hidden", "true");
+
+        var badge = document.createElement("span");
+        badge.id = FAB_BADGE_ID;
+        badge.className = "mh-hidden";
+        badge.textContent = "0";
+
+        fab.appendChild(plus);
+        fab.appendChild(badge);
+        fab.addEventListener("click", function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            toggleDrawer();
+        });
+        document.body.appendChild(fab);
+        updateBadge();
+    }
+
+    function unmountFabButton() {
+        var fab = document.getElementById(FAB_ID);
+        if (fab && fab.parentNode) {
+            fab.parentNode.removeChild(fab);
+        }
+    }
+
     function mountHeaderButton() {
         if (!state.allowed) {
             unmountHeaderButton();
@@ -552,8 +793,14 @@
         injectStyles();
         var headerRight = findVisibleHeaderRight();
         if (!headerRight) {
+            var stale = document.getElementById(BTN_ID);
+            if (stale && stale.parentNode) {
+                stale.parentNode.removeChild(stale);
+            }
+            mountFabButton();
             return;
         }
+        unmountFabButton();
         var existing = document.getElementById(BTN_ID);
         if (existing) {
             if (existing.parentNode === headerRight) {
@@ -580,11 +827,37 @@
             existing.parentNode.removeChild(existing);
             state.lastMountedText = "";
         }
+        unmountFabButton();
+    }
+
+    function updateDrawerTabVisibility() {
+        var root = document.getElementById(ROOT_ID);
+        if (!root) {
+            return;
+        }
+        var tabsWrap = root.querySelector(".mh-tabs");
+        var adminOnlyTabs = root.querySelectorAll('.mh-tab[data-mh-tab="downloads"], .mh-tab[data-mh-tab="storage"]');
+        for (var i = 0; i < adminOnlyTabs.length; i++) {
+            adminOnlyTabs[i].style.display = state.isAdmin ? "" : "none";
+        }
+        if (tabsWrap) {
+            tabsWrap.className = "mh-tabs" + (state.isAdmin ? "" : " mh-tabs-hidden");
+        }
+        if (!state.isAdmin && state.activeTab !== "discover") {
+            state.activeTab = "discover";
+        }
+        var allTabs = root.querySelectorAll(".mh-tab");
+        for (var j = 0; j < allTabs.length; j++) {
+            var t = allTabs[j];
+            var isActive = t.getAttribute("data-mh-tab") === state.activeTab;
+            t.className = "mh-tab" + (isActive ? " mh-active" : "");
+        }
     }
 
     function ensureDrawerRoot() {
         var root = document.getElementById(ROOT_ID);
         if (root) {
+            updateDrawerTabVisibility();
             return root;
         }
         injectStyles();
@@ -599,14 +872,16 @@
             '      <span class="mh-shortcut">Ctrl+Shift+R</span>',
             '    </div>',
             '    <div class="mh-header-actions">',
-            '      <button type="button" class="mh-icon-btn" data-mh-action="refresh" title="Refresh">&#x21bb;</button>',
-            '      <button type="button" class="mh-icon-btn" data-mh-action="close" title="Close (Esc)">&times;</button>',
+            '      <button type="button" class="mh-icon-btn" data-mh-action="refresh" title="Refresh" aria-label="Refresh">&#x21bb;</button>',
+            '      <button type="button" class="mh-icon-btn" data-mh-action="close" title="Close (Esc)" aria-label="Close">&times;</button>',
             '    </div>',
             '  </div>',
             '  <div class="mh-tabs">',
-            '    <button type="button" class="mh-tab mh-active" data-mh-tab="discover">Discover &amp; Request</button>',
-            '    <button type="button" class="mh-tab" data-mh-tab="downloads">Downloads &amp; Requests</button>',
-            '    <button type="button" class="mh-tab" data-mh-tab="storage">Drive &amp; Storage</button>',
+            '    <div class="mh-tabs-track">',
+            '      <button type="button" class="mh-tab mh-active" data-mh-tab="discover">Discover &amp; Request</button>',
+            '      <button type="button" class="mh-tab" data-mh-tab="downloads">Downloads &amp; Requests</button>',
+            '      <button type="button" class="mh-tab" data-mh-tab="storage">Drive &amp; Storage</button>',
+            '    </div>',
             '  </div>',
             '  <div class="mh-body" id="mediahub-body"></div>',
             '  <div class="mh-toast" id="mediahub-toast"></div>',
@@ -617,6 +892,7 @@
         root.addEventListener("input", handleDrawerInput);
         root.addEventListener("keydown", handleDrawerKeydown);
         document.body.appendChild(root);
+        updateDrawerTabVisibility();
         return root;
     }
 
@@ -651,8 +927,11 @@
 
     function startAutoRefresh() {
         stopAutoRefresh();
+        if (!state.isAdmin) {
+            return;
+        }
         state.refreshTimer = setInterval(function () {
-            if (state.open && state.allowed && (state.activeTab === "downloads" || state.activeTab === "storage")) {
+            if (state.open && state.allowed && state.isAdmin && (state.activeTab === "downloads" || state.activeTab === "storage")) {
                 loadOverview(true);
             }
         }, REFRESH_MS);
@@ -666,11 +945,11 @@
     }
 
     function startBadgePolling() {
-        if (state.badgeTimer) {
+        if (state.badgeTimer || !state.isAdmin) {
             return;
         }
         state.badgeTimer = setInterval(function () {
-            if (state.allowed && !state.open && isServiceConfigured("qbittorrent")) {
+            if (state.allowed && state.isAdmin && !state.open && isServiceConfigured("qbittorrent")) {
                 loadOverview(true);
             }
         }, BADGE_REFRESH_MS);
@@ -750,7 +1029,7 @@
     }
 
     function loadOverview(silent) {
-        if (state.overviewLoading) {
+        if (!state.isAdmin || state.overviewLoading) {
             return;
         }
         state.overviewLoading = true;
@@ -845,20 +1124,15 @@
     }
 
     function setTab(tabName) {
-        state.activeTab = tabName;
-        var root = document.getElementById(ROOT_ID);
-        if (root) {
-            var tabs = root.querySelectorAll(".mh-tab");
-            for (var i = 0; i < tabs.length; i++) {
-                var t = tabs[i];
-                var isActive = t.getAttribute("data-mh-tab") === tabName;
-                t.className = "mh-tab" + (isActive ? " mh-active" : "");
-            }
+        if (!state.isAdmin && (tabName === "downloads" || tabName === "storage")) {
+            tabName = "discover";
         }
+        state.activeTab = tabName;
+        updateDrawerTabVisibility();
         renderActiveTab();
         if (tabName === "discover" && state.discoverItems.length === 0 && !state.discoverLoading) {
             loadTrending();
-        } else if ((tabName === "downloads" || tabName === "storage") && !state.overview && !state.overviewLoading) {
+        } else if (state.isAdmin && (tabName === "downloads" || tabName === "storage") && !state.overview && !state.overviewLoading) {
             loadOverview(false);
         }
     }
@@ -967,7 +1241,7 @@
                 html.push('<div class="mh-media-meta">');
                 html.push('<span class="mh-pill">' + esc(mediaType.toUpperCase()) + '</span>');
                 if (year) {
-                    html.push('<span>' + esc(year) + '</span>');
+                    html.push('<span class="mh-media-year">' + esc(year) + '</span>');
                 }
                 html.push(getStatusBadge(status));
                 html.push('</div>');
@@ -989,7 +1263,7 @@
                 } else {
                     html.push('<button type="button" class="mh-btn mh-btn-sm mh-btn-primary" data-mh-action="open-seasons" data-id="' + esc(id) + '" data-title="' + esc(title) + '">' + (status === 4 ? "More Seasons" : "Select Seasons") + '</button>');
                 }
-                if ((status === 2 || status === 3 || status === 4) && (isServiceConfigured("radarr") || isServiceConfigured("sonarr"))) {
+                if (state.isAdmin && (status === 2 || status === 3 || status === 4) && (isServiceConfigured("radarr") || isServiceConfigured("sonarr"))) {
                     html.push('<button type="button" class="mh-btn mh-btn-sm mh-btn-warn" data-mh-action="force-search" data-type="' + esc(mediaType) + '" data-tmdb="' + esc(id) + '" data-tvdb="' + esc(tvdbId) + '" data-ext="' + esc(externalId) + '">Force Search</button>');
                 }
                 html.push('</div>');
@@ -1018,7 +1292,7 @@
             if (seasons.length === 0) {
                 html.push('<div class="mh-muted">No seasons found.</div>');
             } else {
-                html.push('<div class="mh-actions" style="justify-content: space-between; align-items: center;">');
+                html.push('<div class="mh-season-head">');
                 html.push('<span class="mh-muted">Select seasons to request:</span>');
                 html.push('<button type="button" class="mh-btn mh-btn-sm" data-mh-action="select-all-seasons">Select All</button>');
                 html.push('</div>');
@@ -1232,7 +1506,7 @@
                         if (val !== null && typeof val === "object") {
                             val = JSON.stringify(val);
                         }
-                        html.push('<div class="mh-kv"><div class="mh-kv-label">' + esc(key) + '</div><div class="mh-kv-value">' + esc(val) + '</div></div>');
+                        html.push('<div class="mh-kv-wrap"><div class="mh-kv"><div class="mh-kv-label">' + esc(key) + '</div><div class="mh-kv-value">' + esc(val) + '</div></div></div>');
                     }
                     html.push('</div>');
                 }
@@ -1519,21 +1793,31 @@
             adminPromise = Promise.resolve(false);
         }
 
-        adminPromise.then(function (isAdmin) {
-            state.isAdmin = isAdmin;
+        adminPromise.then(function (fallbackIsAdmin) {
+            state.isAdmin = fallbackIsAdmin;
             return apiFetch("MediaHub/ui-config");
         }).then(function (cfg) {
             state.configFetchInFlight = false;
             state.configLoadedForUser = userId;
             state.uiConfig = cfg || { enabled: false, adminOnly: true, services: {} };
+            if (typeof state.uiConfig.isAdmin === "boolean") {
+                state.isAdmin = state.uiConfig.isAdmin;
+            }
             var enabled = state.uiConfig.enabled !== false;
             var adminOnly = !!state.uiConfig.adminOnly;
             state.allowed = enabled && (!adminOnly || state.isAdmin);
+            updateDrawerTabVisibility();
             if (state.allowed) {
                 mountHeaderButton();
-                startBadgePolling();
-                if (isServiceConfigured("qbittorrent")) {
-                    loadOverview(true);
+                if (state.isAdmin) {
+                    startBadgePolling();
+                    if (isServiceConfigured("qbittorrent")) {
+                        loadOverview(true);
+                    }
+                } else {
+                    stopBadgePolling();
+                    state.activeDownloadCount = 0;
+                    updateBadge();
                 }
             } else {
                 stopBadgePolling();

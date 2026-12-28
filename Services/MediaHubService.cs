@@ -65,13 +65,14 @@ public sealed class MediaHubService
 
     private HttpClient CreateClient() => _httpClientFactory.CreateClient("MediaHub");
 
-    public object GetUiConfig()
+    public object GetUiConfig(bool isAdmin = false)
     {
         var cfg = GetConfig();
         return new
         {
             enabled = cfg.EnableHeaderButton,
             adminOnly = cfg.AdminOnly,
+            isAdmin,
             services = new
             {
                 seerr = IsConfigured(cfg.SeerrUrl),

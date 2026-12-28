@@ -1,6 +1,6 @@
 # Media Hub — Jellyfin Plugin
 
-All-in-one, self-contained Jellyfin plugin for **Jellyfin Web** and **Jellyfin Media Player (Chromium 87 / QtWebEngine)** that adds a slide-over media management drawer directly inside Jellyfin — with **zero CORS issues** and **no exposed backend ports**.
+All-in-one, self-contained Jellyfin plugin for **Jellyfin Web**, **Jellyfin mobile apps (Android/iOS)**, **mobile browsers**, and **Jellyfin Media Player (Chromium 87 / QtWebEngine)** that adds a slide-over media management drawer directly inside Jellyfin — with **zero CORS issues** and **no exposed backend ports**.
 
 ## Features
 
@@ -9,6 +9,7 @@ All-in-one, self-contained Jellyfin plugin for **Jellyfin Web** and **Jellyfin M
 - **Drive & Storage** — Automatic local Jellyfin server disk usage (`DriveInfo`) plus an optional external storage / rclone JSON health endpoint.
 - **Server-Side Secrets** — API keys and qBittorrent credentials stay inside Jellyfin's plugin configuration and are never sent to browsers.
 - **Graceful Modularity** — Leave any service URL blank in settings to disable that integration cleanly.
+- **Mobile & Non-Admin Access** — Works on Jellyfin Android/iOS apps and mobile browsers. Unchecking **Restrict Media Hub UI to Administrators** lets non-admin users browse and submit requests in **Discover & Request**, while **Downloads**, **Force Search**, and **Storage** remain strictly Admin-only.
 - **Zero-Dependency UI Injection** — Automatically uses a 3-tier injection chain:
   1. **JavaScript Injector** plugin (if installed)
   2. **File Transformation** plugin (in-memory `index.html` patch, if installed)
@@ -50,15 +51,17 @@ One repository URL supports all active Jellyfin versions automatically:
 | Method | Route | Auth | Purpose |
 |---|---|---|---|
 | `GET` | `/MediaHub/client.js` | Anonymous | Embedded Chromium 87-safe client UI script |
-| `GET` | `/MediaHub/ui-config` | Authenticated | Safe boolean feature flags only (no secrets) |
+| `GET` | `/MediaHub/ui-config` | Authenticated | Safe boolean feature flags (including `isAdmin`, no secrets) |
 | `GET` | `/MediaHub/overview` | Admin | qBittorrent queue, enriched Seerr requests, storage JSON, disk info |
-| `GET` | `/MediaHub/trending` | Admin | Seerr trending discover |
-| `GET` | `/MediaHub/search?q=...` | Admin | Seerr search |
-| `GET` | `/MediaHub/tv/{tmdbId}` | Admin | Seerr TV seasons metadata |
-| `POST` | `/MediaHub/request` | Admin | Create Seerr movie/TV request |
+| `GET` | `/MediaHub/trending` | Admin (or Auth*) | Seerr trending discover |
+| `GET` | `/MediaHub/search?q=...` | Admin (or Auth*) | Seerr search |
+| `GET` | `/MediaHub/tv/{tmdbId}` | Admin (or Auth*) | Seerr TV seasons metadata |
+| `POST` | `/MediaHub/request` | Admin (or Auth*) | Create Seerr movie/TV request |
 | `POST` | `/MediaHub/force-search` | Admin | Trigger Radarr `MoviesSearch` or Sonarr `SeriesSearch` |
 | `POST` | `/MediaHub/qbt/action` | Admin | qBittorrent `stop`, `start`, `topPrio`, or `reannounce` |
 | `POST` | `/MediaHub/test` | Admin | Test configured upstream connections |
+
+> \* Available to any authenticated Jellyfin user when **Restrict Media Hub UI to Administrators** is unchecked.
 
 ## Building from Source
 
