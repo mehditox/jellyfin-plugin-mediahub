@@ -168,13 +168,14 @@ public sealed class MediaHubController : ControllerBase
     }
 
     [HttpPost("qbt/action")]
+    [HttpPost("download/action")]
     [Authorize(Policy = "RequiresElevation")]
     public async Task<IActionResult> QbtAction([FromBody] QbtActionPayload payload, CancellationToken cancellationToken)
     {
-        var (ok, statusCode, error) = await _service.ExecuteQbtActionAsync(payload, cancellationToken).ConfigureAwait(false);
+        var (ok, statusCode, error) = await _service.ExecuteDownloadActionAsync(payload, cancellationToken).ConfigureAwait(false);
         if (ok)
         {
-            return Ok(new { ok = true, action = payload.Action, hash = payload.Hash });
+            return Ok(new { ok = true, client = payload.Client ?? "qbittorrent", action = payload.Action, hash = payload.Hash });
         }
 
         return StatusCode(statusCode, new { ok = false, error = error ?? "Action failed" });
